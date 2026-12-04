@@ -1,0 +1,40 @@
+[project]
+name = "whatsflow-audit-backend"
+version = "0.1.0"
+description = "WhatsFlow Audit — WhatsApp Business Workflow Failure Tracker Backend"
+requires-python = ">=3.13"
+dependencies = [
+    "celery>=5.7.0",
+    "django>=6.1.4",
+    "django-cors-headers>=4.9.0",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18.3",
+    "drf-spectacular>=0.30.0",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.9",
+    "python-dotenv>=1.2.4",
+    "redis>=8.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py", "*_test.py"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+exclude = ["workflows/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

@@ -1,0 +1,15 @@
+# Python & uv virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local environment secrets & SQLite test database
+.env
+*.sqlite3
+db.sqlite3
+
+# Frontend build & node dependencies (for Phase 2)
+node_modules/
+dist/
