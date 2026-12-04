@@ -1,0 +1,135 @@
+# Full-stack distributed container orchestration for WhatsFlow Audit.
+# [Part: Multi-Container Infrastructure (Postgres, Redis, Django, Celery, Beat, React)]
+
+services:
+  # Primary PostgreSQL 16 database enforcing multi-tenant idempotency constraints and JSON payloads.
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-whatsflow_audit}
+      POSTGRES_USER: ${POSTGRES_USER:-whatsflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-whatsflow}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-whatsflow} -d ${POSTGRES_DB:-whatsflow_audit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Redis 7 broker and result backend powering Celery async retries and Beat scheduling.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Django + DRF web API server handling webhook ingestion, metrics, manual retries, and redirects.
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: >
+      sh -c "uv run --no-sync python manage.py migrate --noinput &&
+             CELERY_TASK_ALWAYS_EAGER=true uv run --no-sync python manage.py seed_demo &&
+             uv run --no-sync python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-docker-whatsflow-audit-secret-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,web"
+      DB_ENGINE: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-whatsflow_audit}
+      POSTGRES_USER: ${POSTGRES_USER:-whatsflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-whatsflow}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      CORS_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+      WHATSFLOW_BASE_URL: "http://localhost:5173"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "uv", "run", "--no-sync", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Distributed Celery worker executing Steps 3-4 and exponential-backoff automatic retries.
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: uv run --no-sync celery -A config worker --loglevel=info
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-docker-whatsflow-audit-secret-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DB_ENGINE: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-whatsflow_audit}
+      POSTGRES_USER: ${POSTGRES_USER:-whatsflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-whatsflow}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      WHATSFLOW_BASE_URL: "http://localhost:5173"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  # Celery Beat periodic scheduler running the 60-second stalled-workflow watchdog.
+  beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: uv run --no-sync celery -A config beat --loglevel=info
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-docker-whatsflow-audit-secret-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DB_ENGINE: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-whatsflow_audit}
+      POSTGRES_USER: ${POSTGRES_USER:-whatsflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-whatsflow}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  # React.js Operations & Failure Console served via Nginx with reverse proxy to web:8000.
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

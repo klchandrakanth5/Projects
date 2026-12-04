@@ -1,0 +1,11 @@
+# Exclude local Python virtualenvs and caches so container builds stay fast and clean.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Exclude local SQLite database and env secrets from Docker build context.
+db.sqlite3
+*.sqlite3
+.env

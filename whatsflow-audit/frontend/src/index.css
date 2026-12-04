@@ -1,0 +1,462 @@
+/*
+ * Global SaaS Operations Console Stylesheet for WhatsFlow Audit.
+ * [Part: Frontend Design System, Layout Grid, Timeline & Payload Inspector Styling]
+ */
+
+/* Define semantic color tokens and spacing variables for consistent UI theming. */
+:root {
+  --bg-app: #0b1120;
+  --bg-surface: #111a2e;
+  --bg-elevated: #17233c;
+  --bg-hover: #1e2d4d;
+  --border-subtle: #243454;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #0ea5e9;
+  --status-success: #22c55e;
+  --status-success-bg: rgba(34, 197, 94, 0.14);
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-neutral: #94a3b8;
+  --status-neutral-bg: rgba(148, 163, 184, 0.14);
+  --radius-md: 10px;
+  --radius-sm: 6px;
+}
+
+/* Reset box sizing globally so padding never breaks responsive grids. */
+* {
+  box-sizing: border-box;
+}
+
+/* Apply dark observability console palette and clean sans-serif typography to document body. */
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* Remove default underlines on links while inheriting theme text colors. */
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+/* Underline links subtly on hover for clear affordance. */
+a:hover {
+  text-decoration: underline;
+}
+
+/* Main two-column shell placing fixed sidebar beside scrollable workspace. */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Left navigation sidebar styling. */
+.sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+}
+
+/* Brand header block at top of sidebar. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+}
+
+/* Brand title text styling. */
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Brand subtitle indicating hospitality SaaS domain. */
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Vertical stack of sidebar navigation links. */
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Individual sidebar navigation item. */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+/* Highlight sidebar link on hover. */
+.nav-link:hover {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Highlight active route link clearly. */
+.nav-link.active {
+  background-color: var(--status-info-bg);
+  color: var(--accent-primary);
+}
+
+/* Right-hand main column holding topbar + routed view content. */
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sticky topbar housing tenant switcher, health indicator, and stall watchdog trigger. */
+.topbar {
+  height: 64px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* Horizontal group inside topbar for controls and status pills. */
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Page content padding container. */
+.page-content {
+  padding: 24px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Page header row with title and action buttons. */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Primary page heading style. */
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Subtitle explaining page scope. */
+.page-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Responsive grid for KPI summary cards. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+/* Card surface container used across KPIs, tables, and timeline panels. */
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+/* KPI label styling. */
+.kpi-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+/* KPI metric number styling. */
+.kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* KPI contextual helper line. */
+.kpi-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Two-column dashboard grid for breakdown charts and recent failures. */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+/* Form controls (selects and text inputs) matching dark theme. */
+.input,
+.select {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+}
+
+/* Focus outline for accessible keyboard navigation. */
+.input:focus,
+.select:focus {
+  border-color: var(--accent-primary);
+}
+
+/* Standard button base styling. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: opacity 0.15s, background-color 0.15s;
+}
+
+/* Dim disabled buttons to communicate loading/ineligible state. */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primary action button (Manual Retry, Run Simulation). */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: #082f49;
+}
+
+/* Hover state for primary button. */
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+}
+
+/* Secondary outline button (Inspect JSON, Refresh, Stall Watchdog). */
+.btn-secondary {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* Hover state for secondary button. */
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+/* Scrollable table wrapper preventing horizontal page overflow. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* Clean full-width operations data table. */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+/* Table header cells. */
+.data-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Table body cells. */
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+/* Subtle row hover highlight for clickable workflow rows. */
+.data-table tbody tr:hover {
+  background-color: var(--bg-elevated);
+}
+
+/* Status pill badge styling. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Green badge for completed/succeeded/delivered states. */
+.badge-success {
+  color: var(--status-success);
+  background-color: var(--status-success-bg);
+}
+
+/* Red badge for failed/broken/critical states. */
+.badge-danger {
+  color: var(--status-danger);
+  background-color: var(--status-danger-bg);
+}
+
+/* Amber badge for stalled/retrying/warning states. */
+.badge-warning {
+  color: var(--status-warning);
+  background-color: var(--status-warning-bg);
+}
+
+/* Blue badge for in-progress/sent active states. */
+.badge-info {
+  color: var(--status-info);
+  background-color: var(--status-info-bg);
+}
+
+/* Neutral badge for pending/unstarted states. */
+.badge-neutral {
+  color: var(--status-neutral);
+  background-color: var(--status-neutral-bg);
+}
+
+/* Monospace code formatting for IDs, tokens, wamids, and timestamps. */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+/* Horizontal 6-step visual pipeline stepper on WorkflowDetailPage. */
+.pipeline-stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* Individual step card inside the 6-step visual pipeline. */
+.step-node {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+}
+
+/* Green border tint for completed pipeline step. */
+.step-node.succeeded {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+/* Red border tint for failed pipeline step. */
+.step-node.failed {
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+/* Amber border tint for retrying/stalled pipeline step. */
+.step-node.retrying {
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+/* Formatted JSON payload block inside inspector modal and webhook viewer. */
+.json-pre {
+  background-color: #070b14;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #cbd5e1;
+  max-height: 320px;
+}
+
+/* Fullscreen translucent backdrop for JSON Payload & Error Inspector modal. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+/* Modal dialog box surface. */
+.modal-card {
+  width: 100%;
+  max-width: 780px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+/* Responsive collapse for narrow screens. */
+@media (max-width: 860px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}

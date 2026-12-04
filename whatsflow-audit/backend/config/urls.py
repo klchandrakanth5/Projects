@@ -12,11 +12,13 @@ from django.urls import include, path
 # Import drf-spectacular views to serve OpenAPI 3.0 YAML/JSON schema and Swagger/ReDoc UI.
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
-# Import public tracked redirect view mounted at /r/<token>/.
-from workflows.views import TrackedRedirectView
+# Import public tracked redirect view and root API index view from workflows app.
+from workflows.views import ApiIndexView, TrackedRedirectView
 
 # Define top-level URL routing table for the Django backend.
 urlpatterns = [
+    # Root API index listing Swagger UI, v1 endpoints, and admin links.
+    path("", ApiIndexView.as_view(), name="api-root"),
     # Django Admin panel.
     path("admin/", admin.site.urls),
     # Public customer link redirect tracking endpoint (/r/<token>/).

@@ -48,6 +48,37 @@ from .services.ingestion import ingest_whatsapp_webhook
 from .services.simulator import run_simulation_scenario
 
 
+class ApiIndexView(APIView):
+    """
+    Root index endpoint listing live WhatsFlow Audit API and documentation URLs.
+    [Part: Developer Experience & API Discoverability]
+    """
+
+    @extend_schema(responses={200: dict})
+    def get(self, request):
+        """Return clickable links to Swagger UI, metrics, workflows, simulator, and admin."""
+        # Build absolute base URL dynamically from the incoming HTTP request host.
+        base = request.build_absolute_uri("/").rstrip("/")
+        # Return structured JSON map of primary backend entry points.
+        return Response(
+            {
+                "service": "WhatsFlow Audit Backend API",
+                "docs_swagger": f"{base}/api/docs/",
+                "docs_redoc": f"{base}/api/redoc/",
+                "openapi_schema": f"{base}/api/schema/",
+                "health": f"{base}/api/v1/health/",
+                "metrics": f"{base}/api/v1/metrics/",
+                "workflows": f"{base}/api/v1/workflows/",
+                "tenants": f"{base}/api/v1/tenants/",
+                "alerts": f"{base}/api/v1/alerts/",
+                "audit_logs": f"{base}/api/v1/audit-logs/",
+                "simulator": f"{base}/api/v1/simulator/run/",
+                "admin": f"{base}/admin/",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
 class HealthCheckView(APIView):
     """
     Lightweight healthcheck endpoint for Docker Compose and uptime monitoring.
